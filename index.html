@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Calc - Pasos Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+    <style>
+        :root {
+            --bg-main: #050b07;
+            --panel-bg: #0b140f;
+            --neon-green: #00ff66;
+            --matrix-green: #10b981;
+            --border-color: #1e3a24;
+            --text-main: #ecfdf5;
+            --text-muted: #475569;
+            --step-bg: #020604;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .terminal-box {
+            background-color: var(--panel-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            width: 100%;
+            max-width: 550px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
+            position: relative;
+        }
+
+        .terminal-header {
+            display: flex;
+            gap: 6px;
+            position: absolute;
+            top: 12px;
+            left: 15px;
+        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-color); }
+        .dot.active { background: var(--matrix-green); }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--matrix-green);
+            margin-top: 10px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        p.subtitle {
+            color: #334155;
+            font-size: 0.8rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--matrix-green);
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            background: #020604;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--neon-green);
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--matrix-green);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: transparent;
+            border: 2px solid var(--matrix-green);
+            border-radius: 6px;
+            color: var(--matrix-green);
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: var(--matrix-green);
+            color: var(--bg-main);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .card-result {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box {
+            background: #020604;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 0.75rem;
+            color: var(--matrix-green);
+            margin-bottom: 5px;
+        }
+
+        .math-text {
+            font-size: 1.3rem;
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        /* Sección de Pasos */
+        .steps-container {
+            text-align: left;
+            background: var(--step-bg);
+            border: 1px dashed var(--border-color);
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .steps-title {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .step {
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+
+        .step-num {
+            color: var(--matrix-green);
+            font-weight: bold;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            display: none;
+            background: rgba(239, 68, 68, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-box">
+        <div class="terminal-header">
+            <div class="dot active"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+
+        <h1>Matrix Calc</h1>
+        <p class="subtitle">Derivadas con procedimiento paso a paso</p>
+
+        <div class="input-group">
+            <label for="functionInput">> DIGITE FUNCIÓN F(X)</label>
+            <input type="text" id="functionInput" placeholder="Ej: sin(x), cos(3x), ln(x), 5x^2" value="sin(x)">
+        </div>
+
+        <button onclick="procesarTodo()">[ CALCULAR PASOS ]</button>
+
+        <div class="error-msg" id="errorBlock">> [ERROR DE SINTAXIS O FUNCIÓN NO SOPORTADA]</div>
+
+        <div class="card-result" id="resultBlock">
+            <div class="result-box">
+                <div class="result-title">> SOLUCIÓN SIMPLIFICADA F'(X):</div>
+                <div class="math-text" id="outputDerivada"></div>
+            </div>
+
+            <div class="steps-container">
+                <div class="steps-title">> TRAZADO DE PROCEDIMIENTO:</div>
+                <div id="stepsBlock"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function procesarTodo() {
+            let input = document.getElementById('functionInput').value.trim().toLowerCase();
+            const resultBlock = document.getElementById('resultBlock');
+            const errorBlock = document.getElementById('errorBlock');
+            const outputDerivada = document.getElementById('outputDerivada');
+            const stepsBlock = document.getElementById('stepsBlock');
+
+            try {
+                errorBlock.style.display = 'none';
+                resultBlock.style.display = 'none';
+                stepsBlock.innerHTML = '';
+
+                if (!input) throw new Error();
+
+                let pasos = [];
+                let resultadoFinal = "";
+
+                // 1. Caso LOGARITMO NATURAL: ln(u) o log(u)
+                if (input.startsWith("ln(") || input.startsWith("log(")) {
+                    let interior = input.match(/\(([^)]+)\)/)[1]; 
+                    pasos.push("<span class='step-num'>[Paso 1]:</span> Identificar estructura de Logaritmo Natural: d/dx(ln(u)) = u' / u.");
+                    pasos.push("<span class='step-num'>[Paso 2]:</span> Extraer el argumento interno: u = " + interior);
+                    
+                    let uDerivada = math.simplify(math.derivative(interior, 'x')).toString();
+                    pasos.push("<span class='step-num'>[Paso 3]:</span> Derivar el argumento interno de forma algebraica: u' = " + uDerivada);
+                    
+                    resultadoFinal = `(${uDerivada}) / (${interior})`;
+                    pasos.push("<span class='step-num'>[Paso 4]:</span> Armar la estructura final (u' / u): " + resultadoFinal);
+                } 
+                // 2. Caso SENO: sin(u) o sen(u)
+                else if (input.startsWith("sin(") || input.startsWith("sen(")) {
+                    let interior = input.match(/\(([^)]+)\)/)[1];
+                    pasos.push("<span class='step-num'>[Paso 1]:</span> Identificar función trigonométrica Seno: d/dx(sin(u)) = cos(u) * u'.");
+                    pasos.push("<span class='step-num'>[Paso 2]:</span> Aislar el argumento interno: u = " + interior);
+                    
+                    let uDerivada = math.simplify(math.derivative(interior, 'x')).toString();
+                    pasos.push("<span class='step-num'>[Paso 3]:</span> Derivar el argumento por regla de la cadena: u' = " + uDerivada);
+                    
+                    resultadoFinal = math.simplify(`${uDerivada} * cos(${interior})`).toString();
+                    pasos.push("<span class='step-num'>[Paso 4]:</span> Multiplicar la derivada del bloque interno por el coseno del argumento original: f'(x) = " + resultadoFinal);
+                } 
+                // 3. Caso COSENO: cos(u)
+                else if (input.startsWith("cos(") && input.includes(")")) {
+                    let interior = input.match(/\(([^)]+)\)/)[1];
+                    pasos.push("<span class='step-num'>[Paso 1]:</span> Identificar función trigonométrica Coseno: d/dx(cos(u)) = -sin(u) * u'.");
+                    pasos.push("<span class='step-num'>[Paso 2]:</span> Aislar el argumento interno: u = " + interior);
+                    
+                    let uDerivada = math.simplify(math.derivative(interior, 'x')).toString();
+                    pasos.push("<span class='step-num'>[Paso 3]:</span> Derivar el argumento por regla de la cadena: u' = " + uDerivada);
+                    
+                    resultadoFinal = math.simplify(`-${uDerivada} * sin(${interior})`).toString();
+                    pasos.push("<span class='step-num'>[Paso 4]:</span> Aplicar signo negativo de la regla y estructurar el resultado: f'(x) = " + resultadoFinal);
+                } 
+                // 4. Caso Polinomio algebraico estándar (ej: 3x^2 + 2x)
+                else {
+                    let preparado = input.replace(/(\d+)(x)/g, '$1*$2');
+                    pasos.push("<span class='step-num'>[Paso 1]:</span> Analizar polinomio o término puramente algebraico.");
+                    
+                    let derivando = math.derivative(preparado, 'x');
+                    pasos.push("<span class='step-num'>[Paso 2]:</span> Aplicar la regla de potencias término por término d/dx(x^n) = n*x^(n-1).");
+                    
+                    resultadoFinal = math.simplify(derivando).toString();
+                    pasos.push("<span class='step-num'>[Paso 3]:</span> Reducir términos semejantes y simplificar coeficientes.");
+                }
+
+                // Renderizar pasos en la interfaz
+                pasos.forEach(p => {
+                    let div = document.createElement('div');
+                    div.className = 'step';
+                    div.innerHTML = p;
+                    stepsBlock.appendChild(div);
+                });
+
+                // Mostrar resultado final limpio
+                outputDerivada.innerText = math.simplify(resultadoFinal).toString();
+                resultBlock.style.display = 'block';
+
+            } catch (e) {
+                errorBlock.style.display = 'block';
+            }
+        }
+
+        document.getElementById('functionInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') procesarTodo();
+        });
+    </script>
+</body>
+</html>
